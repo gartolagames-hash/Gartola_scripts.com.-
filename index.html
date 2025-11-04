@@ -1,0 +1,110 @@
+<!doctype html>
+
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Biblioteca de Scripts</title>
+  <meta name="description" content="Biblioteca de scripts — downloads organizados">
+  <style>
+    :root{--bg:#0b0b0f;--card:#0f1720;--text:#e6eef8;--muted:#9aa7bf;--navy:#12243f}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;color:var(--text);background:radial-gradient(circle at 10% 10%, rgba(255,255,255,0.02), transparent 8%), var(--bg);overflow-y:auto}
+    .wrap{max-width:1100px;margin:48px auto;padding:28px}
+    header{display:flex;align-items:center;gap:16px}
+    h1{margin:0;font-size:28px}
+    p.lead{margin:6px 0 20px;color:var(--muted)}/* library grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6);position:relative;overflow:hidden}
+.card h3{margin:0 0 8px;font-size:18px}
+.meta{font-size:13px;color:var(--muted);margin-bottom:12px}
+.btn-download{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;color:white;background:var(--navy);box-shadow:0 6px 14px rgba(18,36,63,0.45)}
+.btn-download:active{transform:translateY(1px)}
+
+/* small note */
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* particle canvas full-bleed behind cards */
+#particles{position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none}
+.content{position:relative;z-index:1}
+
+/* footer */
+footer{margin-top:26px;color:var(--muted);font-size:13px}
+
+/* responsive tweaks */
+@media (max-width:520px){h1{font-size:20px}.wrap{padding:14px}}
+
+  </style>
+</head>
+<body>
+  <canvas id="particles"></canvas>
+  <div class="wrap content">
+    <header>
+      <div>
+        <h1>Biblioteca de Scripts</h1>
+        <p class="lead">Coleção de arquivos — clique em "Download" (botões azul marinho). Coloque a pasta <code>scripts/</code> na raiz do repositório para evitar 404.</p>
+      </div>
+    </header><main>
+  <div class="grid" id="library">
+    <!-- Cards gerados por JS -->
+  </div>
+
+  <div class="note">Dica: ao subir para o GitHub, coloque os arquivos dentro da pasta <strong>scripts/</strong> e publique no GitHub Pages (branch <code>main</code> ou <code>gh-pages</code>). Links usam o atributo <code>download</code> para forçar o download.</div>
+</main>
+
+<footer>Gerado por você — organize e renomeie arquivos conforme desejar.</footer>
+
+  </div>  <script>
+    /* Lista de arquivos que vieram com o pacote. Se você mudar o nome na pasta scripts/, atualize esta lista. */
+    const files = [
+      {name: 'Steal a Brainrot (RodrigoBlox).lua.txt', path: 'scripts/Steal a Brainrot (RodrigoBlox).lua.txt', desc:'Script: Steal a Brainrot'},
+      {name: 'scripts plants vs brainrots (plantas vs brainrots).txt', path: 'scripts/scripts plants vs brainrots (plantas vs brainrots).txt', desc:'Script: Plants vs Brainrots'},
+      {name: 'script steal a brainrot(trax spawner).txt', path: 'scripts/script steal a brainrot(trax spawner).txt', desc:'Script: Trax spawner'},
+      {name: 'script brookhaven (brookhaven).txt', path: 'scripts/script brookhaven (brookhaven).txt', desc:'Script: Brookhaven'},
+      {name: 'script steal a brainrot (roube um brainrot).txt', path: 'scripts/script steal a brainrot (roube um brainrot).txt', desc:'Script: shard.V4 (UI)'}
+    ];
+
+    const grid = document.getElementById('library');
+    files.forEach(f=>{
+      const card = document.createElement('article');
+      card.className='card';
+      card.innerHTML = `
+        <h3>${escapeHtml(f.name)}</h3>
+        <div class="meta">${escapeHtml(f.desc)}</div>
+        <a class="btn-download" href="${encodeURI(f.path)}" download>${'Baixar'}</a>
+      `;
+      grid.appendChild(card);
+    });
+
+    // small helper to avoid XSS in case of filenames
+    function escapeHtml(s){return String(s).replace(/[&<>\"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]})}
+
+    /* PARTICLES: simples, brancas, performáticas */
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = innerWidth;
+    let H = canvas.height = innerHeight;
+    const particles = [];
+    const PARTICLE_COUNT = Math.round((W*H)/65000);
+
+    function rand(min,max){return Math.random()*(max-min)+min}
+    function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight}
+    addEventListener('resize',resize);
+
+    function init(){
+      particles.length=0;
+      for(let i=0;i<PARTICLE_COUNT;i++) particles.push({x:rand(0,W),y:rand(0,H),vx:rand(-0.15,0.15),vy:rand(-0.25,0.25),r:rand(0.6,2.4),alpha:rand(0.15,0.9)});
+      requestAnimationFrame(loop);
+    }
+
+    function loop(){
+      ctx.clearRect(0,0,W,H);
+      for(const p of particles){
+        p.x += p.vx; p.y += p.vy;
+        if(p.x<0) p.x=W; if(p.x>W) p.x=0; if(p.y<0) p.y=H; if(p.y>H) p.y=0;
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle = `rgba(255,255,255,${p.alpha})`; ctx.fill();
+      }
+      requestAnimationFrame(loop);
+    }
+    init();
+  </script></body>
+</html>
